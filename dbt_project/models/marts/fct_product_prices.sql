@@ -1,3 +1,11 @@
+{{
+    config(
+        materialized = 'incremental',
+        incremental_strategy = 'merge',
+        unique_key = 'snapshot_key'
+    )
+}}
+
 WITH snapshots AS (
 
     SELECT
@@ -16,6 +24,22 @@ WITH snapshots AS (
         ) AS snapshot_key
 
     FROM {{ ref('stg_products') }}
+
+    {% if is_incremental() %}
+
+        WHERE ingestion_date >= (
+
+            SELECT
+                COALESCE(
+                    DATE_SUB(MAX(ingestion_date), 1),
+                    CAST('1900-01-01' AS DATE)
+                )
+
+            FROM {{ this }}
+
+        )
+
+    {% endif %}
 
 )
 
