@@ -1,6 +1,6 @@
 # E-commerce Analytics Engineering
 
-**An end-to-end analytics engineering project focused on transforming raw e-commerce data into reliable, structured, and analytics-ready data products.**
+**An end-to-end Analytics Engineering project focused on transforming raw e-commerce data into reliable, structured, and analytics-ready data products.**
 
 [![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Databricks](https://img.shields.io/badge/Databricks-FF3621?style=flat&logo=databricks&logoColor=white)](https://www.databricks.com/)
@@ -14,17 +14,19 @@
 
 ## Overview
 
-This project implements an end-to-end data pipeline for an e-commerce analytics environment, using modern data engineering and analytics engineering practices.
+This project implements an end-to-end data pipeline for an e-commerce analytics environment, applying modern Data Engineering and Analytics Engineering practices.
 
-Data is extracted from a public REST API, stored in a Delta Lake architecture, transformed through dbt, and organized into analytical models designed to support business intelligence and data-driven decision-making.
+Product data is extracted from a public REST API, ingested into Databricks, stored using Delta Lake, and transformed with dbt into structured analytical models designed to support business intelligence and data-driven decision-making.
 
-The project follows the **Medallion Architecture**, separating data processing into Bronze, Silver, and Gold layers.
+The solution follows the **Medallion Architecture**, organizing data processing into three layers: Bronze, Silver, and Gold.
 
-The solution is developed directly in Databricks, integrating data ingestion, SQL transformations, automated data quality checks, incremental processing, and interactive analytics.
+Developed directly in Databricks, the project integrates API ingestion, SQL transformations, automated data quality tests, incremental processing, workflow orchestration, and interactive analytics.
 
 ---
 
 ## Architecture
+
+The architecture combines Python-based ingestion, Delta Lake storage, dbt transformations, automated validation, and Databricks AI/BI dashboards.
 
 ```mermaid
 flowchart TD
@@ -34,7 +36,7 @@ flowchart TD
     D --> E["Gold Layer<br/>Dimensional Models"]
     E --> F["Databricks AI/BI Dashboard"]
 
-    G["dbt Core"] -.-> D
+    G["dbt"] -.-> D
     G -.-> E
 
     H["Data Quality Tests"] -.-> E
@@ -46,7 +48,7 @@ flowchart TD
 
 | Layer | Purpose |
 |---|---|
-| **Bronze** | Stores raw API data with ingestion metadata. |
+| **Bronze** | Stores raw API data along with ingestion metadata. |
 | **Silver** | Applies data cleaning, standardization, deduplication, and transformation rules. |
 | **Gold** | Provides dimensional models and business-ready analytical datasets. |
 
@@ -58,7 +60,7 @@ flowchart TD
 4. Apply deduplication and business transformation rules.
 5. Build dimensional models and analytical datasets.
 6. Validate data quality through automated tests.
-7. Deliver insights through Databricks AI/BI Dashboards.
+7. Deliver business insights through Databricks AI/BI Dashboards.
 
 ---
 
@@ -71,7 +73,7 @@ flowchart TD
 | Databricks | Data processing and analytics platform |
 | PySpark | Distributed data processing |
 | Delta Lake | Reliable and transactional data storage |
-| dbt Core | SQL transformations, testing, and documentation |
+| dbt | SQL transformations, testing, and documentation |
 | dbt-databricks | Integration between dbt and Databricks |
 | Unity Catalog | Data organization and governance |
 | Lakeflow Jobs | Pipeline orchestration |
@@ -82,9 +84,9 @@ flowchart TD
 
 ## Data Source
 
-The project uses the [DummyJSON Products API](https://dummyjson.com/docs/products) as its data source.
+The project uses the [DummyJSON Products API](https://dummyjson.com/docs/products) as its primary data source.
 
-The API provides product information such as:
+The API provides simulated e-commerce product information, including:
 
 - Product ID and title
 - Description and category
@@ -98,14 +100,16 @@ The API provides product information such as:
 
 ## Analytical Data Model
 
-The Gold layer is designed around a dimensional modeling approach.
+The Gold layer follows a dimensional modeling approach, organizing data into analytical models designed for reporting and business intelligence.
+
+### Gold Models
 
 | Model | Description |
 |---|---|
 | `dim_products` | Product attributes and descriptive information. |
 | `dim_categories` | Category-level information and aggregated metrics. |
 | `fct_product_prices` | Product price snapshots over ingestion time. |
-| `mart_product_performance` | Analytical dataset for product performance reporting. |
+| `mart_product_performance` | Consolidated analytical dataset for product performance reporting. |
 
 ### Silver Models
 
@@ -131,9 +135,9 @@ flowchart LR
 
 ## Dashboard Preview
 
-The **E-commerce Product Performance** dashboard provides interactive insights into product and category performance.
+The **E-commerce Product Performance** dashboard provides an analytical overview of product and category performance through interactive visualizations, key performance indicators, and detailed tables.
 
-![E-commerce Product Performance Dashboard](docs/images/dashboard.png)
+![E-commerce Product Performance Dashboard](docs/images/dashboard-preview.png)
 
 ### Key Metrics
 
@@ -146,11 +150,12 @@ The **E-commerce Product Performance** dashboard provides interactive insights i
 
 ### Dashboard Features
 
-- Interactive visualizations
-- Category-level analysis
-- Product performance monitoring
-- Stock availability analysis
-- Discount analysis
+- Interactive visualizations.
+- Category-level analysis.
+- Product performance monitoring.
+- Stock availability analysis.
+- Discount analysis.
+- Comparison of average prices and ratings across categories.
 
 ### Dashboard Access
 
@@ -164,6 +169,8 @@ Access to the live dashboard depends on Databricks workspace permissions. A visu
 
 Data quality is validated through automated dbt tests and custom SQL validations.
 
+The objective is to identify inconsistencies and ensure that analytical models meet the expected data requirements before downstream consumption.
+
 ### Validation Rules
 
 - Product identifier uniqueness.
@@ -176,6 +183,8 @@ Data quality is validated through automated dbt tests and custom SQL validations
 - Unique product snapshot keys.
 
 ### Test Execution
+
+Run dbt tests independently:
 
 ```bash
 dbt test
@@ -195,7 +204,7 @@ dbt build
 
 ## Incremental Processing
 
-The `fct_product_prices` model uses incremental materialization with a Delta MERGE strategy.
+The `fct_product_prices` model uses incremental materialization with a Delta Lake MERGE strategy.
 
 This approach allows the pipeline to process new ingestion batches without rebuilding the entire historical fact table on every execution.
 
@@ -218,11 +227,15 @@ This approach allows the pipeline to process new ingestion batches without rebui
 
 ### Full Refresh
 
+To rebuild the incremental model:
+
 ```bash
 dbt run --select fct_product_prices --full-refresh
 ```
 
 ### Incremental Execution
+
+To process new data incrementally:
 
 ```bash
 dbt run --select fct_product_prices
@@ -232,9 +245,11 @@ dbt run --select fct_product_prices
 
 ## Pipeline Orchestration
 
-The pipeline is orchestrated using Databricks Lakeflow Jobs, integrating ingestion, transformation, data quality validation, and analytical delivery.
+The pipeline is orchestrated using **Databricks Lakeflow Jobs**, coordinating ingestion, dbt transformations, and Gold layer validation.
 
 ### Workflow
+
+The workflow consists of three dependent tasks executed in sequence:
 
 ```mermaid
 flowchart TD
@@ -242,17 +257,19 @@ flowchart TD
     B --> C["Task 3<br/>validate_gold"]
 ```
 
+### Workflow Preview
+
+The following screenshot shows the configured Databricks workflow and its task dependencies.
+
+![Databricks Workflow Orchestration](docs/images/workflow-orchestration.png)
+
 ### Job Tasks
 
 | Task | Type | Responsibility |
 |---|---|---|
-| `ingest_products` | Notebook | Extract and store raw API data. |
-| `dbt_transformations` | dbt | Execute transformations and data quality tests. |
-| `validate_gold` | Notebook | Validate the final analytical dataset. |
-
-### Pipeline Execution
-
-![Databricks Job Execution](docs/images/job-execution.png)
+| `ingest_products` | Notebook | Extracts product data from the API and stores raw records in Bronze. |
+| `dbt_transformations` | dbt | Executes transformations and configured data quality tests. |
+| `validate_gold` | Notebook | Validates the resulting Gold analytical dataset. |
 
 ---
 
@@ -292,8 +309,8 @@ ecommerce-analytics-engineering/
 │   ├── architecture.md
 │   ├── pipeline-execution.md
 │   └── images/
-│       ├── dashboard.png
-│       ├── job-execution.png
+│       ├── dashboard-preview.png
+│       ├── workflow-orchestration.png
 │       ├── dbt-tests.png
 │       └── catalog.png
 │
@@ -311,7 +328,7 @@ ecommerce-analytics-engineering/
 - Unity Catalog enabled.
 - SQL Warehouse available.
 - Databricks Git integration.
-- dbt task support and compatible dbt-databricks environment.
+- Databricks dbt task support and a compatible `dbt-databricks` environment.
 - Permissions to create and query tables in Unity Catalog.
 
 ### 1. Clone the Repository
@@ -339,7 +356,7 @@ Run the following notebook in Databricks:
 notebooks/01_ingest_products
 ```
 
-This notebook extracts product records from the REST API and persists raw data in the Bronze layer.
+This notebook extracts product records from the REST API and persists the raw data in the Bronze layer.
 
 ### 4. Configure the dbt Task
 
@@ -363,6 +380,8 @@ dbt build
 
 ### 6. Validate the Gold Layer
 
+Run a query to inspect the final analytical dataset:
+
 ```sql
 SELECT *
 FROM workspace.gold.mart_product_performance
@@ -375,7 +394,7 @@ Run the configured Databricks Lakeflow Job to execute the complete workflow.
 
 ### 8. Explore the Dashboard
 
-Open the `E-commerce Product Performance` dashboard in Databricks AI/BI.
+Open the **E-commerce Product Performance** dashboard in Databricks AI/BI.
 
 For additional execution details, see [Pipeline Execution](docs/pipeline-execution.md).
 
@@ -398,33 +417,33 @@ For additional execution details, see [Pipeline Execution](docs/pipeline-executi
 
 ## Project Roadmap
 
-- [x] Repository and project setup
-- [x] Databricks environment configuration
-- [x] API data ingestion
-- [x] Bronze layer implementation
-- [x] dbt project configuration
-- [x] Silver layer transformations
-- [x] Gold dimensional modeling
-- [x] Data quality tests
-- [x] Incremental processing
-- [x] Pipeline orchestration
-- [x] Databricks AI/BI dashboard
-- [x] Technical documentation
+- [x] Repository and project setup.
+- [x] Databricks environment configuration.
+- [x] API data ingestion.
+- [x] Bronze layer implementation.
+- [x] dbt project configuration.
+- [x] Silver layer transformations.
+- [x] Gold dimensional modeling.
+- [x] Data quality tests.
+- [x] Incremental processing.
+- [x] Pipeline orchestration.
+- [x] Databricks AI/BI dashboard.
+- [x] Technical documentation.
 
 ---
 
 ## Expected Outcomes
 
-This project demonstrates practical knowledge of:
+This project demonstrates practical knowledge and hands-on experience with:
 
 - Modern data architecture.
-- Data ingestion and transformation.
-- Analytics engineering with dbt.
+- API data ingestion and transformation.
+- Analytics Engineering with dbt.
 - Dimensional data modeling.
 - Automated data quality validation.
 - Incremental data processing.
 - Workflow orchestration.
-- Business intelligence.
+- Business intelligence and analytical reporting.
 - Data governance and organization.
 - Version control and collaborative development.
 
@@ -454,3 +473,7 @@ BI Analyst | Analytics Engineering | Python | SQL | Databricks | dbt
 
 - [GitHub](https://github.com/JMGit321)
 - [LinkedIn](https://www.linkedin.com/in/jose-maria-5aa823206/)
+
+---
+
+*Built as a hands-on Analytics Engineering portfolio project using Databricks, dbt, Python, and SQL.*
